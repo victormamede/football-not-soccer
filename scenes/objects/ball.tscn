@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://c7g5nsiptky4g"]
+
+[ext_resource type="Script" uid="uid://cw5tk71732j55" path="res://scripts/Ball.cs" id="1_12lam"]
+[ext_resource type="Texture2D" uid="uid://dlf1jsj8sesi1" path="res://assets/sprites/sheet_equipment/ball_soccer1.tres" id="2_aaoto"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_tkp06"]
+
+[node name="Ball" type="RigidBody2D" unique_id=472345846]
+collision_layer = 2
+freeze_mode = 1
+script = ExtResource("1_12lam")
+
+[node name="BallSprite" type="Sprite2D" parent="." unique_id=60793359]
+texture = ExtResource("2_aaoto")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1671915891]
+shape = SubResource("CircleShape2D_tkp06")

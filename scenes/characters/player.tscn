@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://cr4e821mr84dw"]
+
+[ext_resource type="Texture2D" uid="uid://c4n6fqqc6r7kq" path="res://assets/sprites/sheet_characters/characterBlue (1).tres" id="1_rp718"]
+[ext_resource type="Script" uid="uid://c4auttlyenne" path="res://scripts/Player.cs" id="1_yewv4"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_76oj4"]
+radius = 30.149628
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_yewv4"]
+
+[node name="Player" type="CharacterBody2D" unique_id=102931768 node_paths=PackedStringArray("_ballDetector", "_passTimer")]
+collision_layer = 4
+collision_mask = 5
+motion_mode = 1
+script = ExtResource("1_yewv4")
+_speed = 100.0
+_shootForce = 300.0
+_ballDetector = NodePath("BallDetector")
+_passTimer = NodePath("PassTimer")
+
+[node name="BallDetector" type="Area2D" parent="." unique_id=147473056]
+collision_layer = 4
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BallDetector" unique_id=480079016]
+shape = SubResource("CircleShape2D_76oj4")
+debug_color = Color(0.89703524, 0.31700075, 0, 0.41960785)
+
+[node name="PlayerSkin" type="Sprite2D" parent="." unique_id=216633176]
+texture = ExtResource("1_rp718")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1257236415]
+shape = SubResource("CircleShape2D_yewv4")
+
+[node name="PassTimer" type="Timer" parent="." unique_id=966164055]
+wait_time = 0.2
