@@ -1,0 +1,58 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/Overworld.cs" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/characters/overworld_player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/characters/npc.tscn" id="3_npc"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="4_dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="5_pause"]
+
+[node name="Overworld" type="Node2D" node_paths=PackedStringArray("_player", "_dialogueBox", "_pauseMenu")]
+script = ExtResource("1_script")
+_player = NodePath("Player")
+_dialogueBox = NodePath("DialogueBox")
+_pauseMenu = NodePath("PauseMenu")
+
+[node name="Background" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="Ground" type="ColorRect" parent="Background"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.18, 0.32, 0.22, 1)
+
+[node name="Player" parent="." instance=ExtResource("2_player") node_paths=PackedStringArray("_dialogueBox")]
+position = Vector2(300, 400)
+_dialogueBox = NodePath("../DialogueBox")
+
+[node name="NPC" parent="." instance=ExtResource("3_npc")]
+position = Vector2(500, 300)
+SpeakerName = "Coach"
+Lines = PackedStringArray("Welcome to the field, rookie.", "The team's still coming together — train hard and we'll be unstoppable.", "Come talk to me again when you're ready for a match.")
+ChallengeLines = PackedStringArray("So you're back. Ready for a real match?", "Let's play then!")
+ChallengeScenePath = "res://scenes/maps/battle.tscn"
+
+[node name="DialogueBox" parent="." instance=ExtResource("4_dialogue")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("5_pause")]
+
+[node name="HintLabel" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Label" type="Label" parent="HintLabel"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -360.0
+offset_top = 12.0
+offset_right = 360.0
+offset_bottom = 36.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.95, 0.95, 0.95, 0.85)
+theme_override_font_sizes/font_size = 14
+text = "WASD to walk   •   Space/Enter to talk   •   ESC to pause"
+horizontal_alignment = 1
+vertical_alignment = 1
