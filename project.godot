@@ -11,9 +11,13 @@ config_version=5
 [application]
 
 config/name="Football not Soccer"
-run/main_scene="uid://botsw1y13xfg8"
+run/main_scene="res://scenes/menus/main_menu.tscn"
 config/features=PackedStringArray("4.6", "C#", "Forward Plus")
 config/icon="res://icon.svg"
+
+[autoload]
+
+GameState="*res://scripts/GameState.cs"
 
 [display]
 
