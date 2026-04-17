@@ -24,8 +24,17 @@ public partial class OverworldPlayer : CharacterBody2D
 	[Export] private Area2D _interactArea;
 	[Export] private DialogueBox _dialogueBox;
 
+	/// <summary>Group name the overworld player joins, so NPCs / autoloads
+	/// can find it without holding a direct reference.</summary>
+	public const string PlayerGroup = "overworld_player";
+
 	/// <summary>Which way the player is facing, derived from body rotation.</summary>
 	public Vector2 FacingDirection => Vector2.Right.Rotated(Rotation);
+
+	public override void _Ready()
+	{
+		AddToGroup(PlayerGroup);
+	}
 
 	public override void _PhysicsProcess(double delta)
 	{

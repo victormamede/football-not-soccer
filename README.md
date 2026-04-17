@@ -49,21 +49,32 @@ in the project root and reopen the editor.
 
 - **WASD** — walk (smooth movement, body rotates to face direction)
 - **Space / Enter** — talk to a nearby NPC, advance dialogue
-- **Esc** — close dialogue / return to main menu
+- **Esc** — close dialogue / open the pause menu (Resume / Settings /
+  Quit to Main Menu)
 
 ### Match (in-game)
 
 - **WASD** — move the controlled player
 - **Space** — pass the ball to the most-forward teammate
+- **F1** — return to the overworld at the spot where the match was
+  triggered (handled by the `BattleReturn` autoload, so it works in
+  any scene without the match code knowing about it)
 
 ## Game flow
 
 ```
 Main Menu
    │
-   ├── New Game ──► Overworld ──► (talk to Coach 2x) ──► Battle
+   ├── New Game ──► Overworld ◄──┐ (F1 from battle returns here,
+   │                    │        │  spawning the player at the saved
+   │                    │        │  pre-battle position)
+   │                    │        │
+   │                    │        └────── Battle (talk to Coach 2x)
    │                    │
-   │                    └── Esc ──► Main Menu
+   │                    └── Esc ──► Pause Menu
+   │                                  ├── Resume
+   │                                  ├── Settings
+   │                                  └── Quit to Main Menu
    │
    ├── Continue (disabled until save/load is built)
    ├── Settings ──► Settings (placeholder) ──► Back
@@ -100,12 +111,15 @@ second talk he challenges you and the scene transitions into
 │   ├── objects/
 │   │   └── ball.tscn                   # match ball
 │   └── ui/
-│       └── dialogue_box.tscn           # bottom text box
+│       ├── dialogue_box.tscn           # bottom text box
+│       └── pause_menu.tscn             # in-overworld pause overlay
 └── scripts/
-    ├── GameState.cs                    # autoload singleton (roster, flags)
+    ├── GameState.cs                    # autoload singleton (roster, flags, return state)
+    ├── BattleReturn.cs                 # autoload — F1 returns from battle to overworld
     ├── MainMenu.cs                     # title screen controller
     ├── SettingsMenu.cs                 # settings stub
-    ├── Overworld.cs                    # overworld scene controller (Esc → menu)
+    ├── PauseMenu.cs                    # overworld pause overlay controller
+    ├── Overworld.cs                    # overworld scene controller (Esc → pause)
     ├── OverworldPlayer.cs              # WASD walking + interact
     ├── DialogueBox.cs                  # text box (lines + Closed signal)
     ├── NPC.cs                          # talkable NPC + challenge → battle
@@ -125,9 +139,13 @@ persists across scene changes and holds:
 - `TeamRoster` — list of player names (placeholder for real player data).
 - `StoryFlags` — string-keyed bool flags for progression.
 - `OverworldReturnPosition` — where the overworld should respawn the
-  player after a battle (currently unused — the bridge back from
-  `battle.tscn` is not wired up yet).
-- `OverworldScenePath` — default scene to load on New Game.
+  player after a battle. `NPC` writes the player's current position
+  here right before swapping in the challenge scene; `Overworld._Ready`
+  reads (and clears) it on re-entry.
+- `OverworldScenePath` — which overworld scene to come back to. Defaults
+  to `res://scenes/maps/overworld.tscn` (also used by **New Game**) and
+  is updated by `NPC` to whatever scene the player was in when the
+  challenge fired, so multi-map setups will route back correctly.
 
 `HasSave()` is currently a stub that always returns `false`, so the
 **Continue** button is disabled. Real save/load slots in here later.
@@ -177,7 +195,34 @@ when the dialogue ends, `GetTree().ChangeSceneToFile(ChallengeScenePath)`
 swaps in the battle scene.
 
 The Coach NPC in `overworld.tscn` is set up to bridge into
-`scenes/maps/battle.tscn`.
+`scenes/maps/battle.tscn`. Just before the scene swaps, the NPC saves
+the player's position (looked up by group, see
+`OverworldPlayer.PlayerGroup`) and the current scene's file path into
+`GameState`, so the return path knows where to drop the player back.
+
+### Pause menu
+
+`PauseMenu` is a `CanvasLayer` overlay instanced into `overworld.tscn`,
+hidden by default. `Overworld._UnhandledInput` toggles it on Esc (when
+no dialogue is up). Open: it sets `GetTree().Paused = true`, which
+freezes the rest of the world; the menu's own nodes use
+`process_mode = WHEN_PAUSED` (`3` in the `.tscn`) so they stay
+interactive. Buttons: **Resume** closes and unpauses, **Settings** jumps
+to the standalone settings scene (unpausing first, since the overworld
+unloads), **Quit to Main Menu** does the same to `MainMenu.ScenePath`.
+
+### Returning from battle
+
+The match scene is intentionally not modified to know about the
+overworld. Instead, `BattleReturn` is a tiny autoload registered in
+`project.godot` that listens globally for the `return_overworld` input
+action (mapped to **F1**). When fired, it checks
+`GameState.OverworldReturnPosition` — which is only non-null after an
+NPC has armed it for a challenge — and, if the current scene isn't
+already the overworld, calls `ChangeSceneToFile` back to
+`GameState.OverworldScenePath`. `Overworld._Ready` then teleports the
+spawned `OverworldPlayer` (looked up via the `overworld_player` group)
+to the saved spot and clears the marker.
 
 ### Match (in-game)
 
@@ -195,13 +240,13 @@ The match scene is built around three scripts:
 
 Short-term, in rough order:
 
-- Return path from `battle.tscn` back to the overworld at the saved
-  position (uses `GameState.OverworldReturnPosition`).
 - Persist NPC interaction state across overworld re-entries (move
   `_timesTalked` into `GameState.StoryFlags`).
 - Save / load slots so **Continue** can light up.
 - Real overworld map: tiles, walls, multiple NPCs, scene exits.
-- A pause menu in the overworld (replacing "Esc → main menu").
+- Replace the F1 return key with a proper "match ended" signal once the
+  match scene exposes one (the autoload can listen for it instead of
+  for input).
 
 Match-side work (handled by collaborators) is tracked separately.
 

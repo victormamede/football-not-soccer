@@ -1,12 +1,16 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/Overworld.cs" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/characters/overworld_player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/characters/npc.tscn" id="3_npc"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="4_dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="5_pause"]
 
-[node name="Overworld" type="Node2D"]
+[node name="Overworld" type="Node2D" node_paths=PackedStringArray("_player", "_dialogueBox", "_pauseMenu")]
 script = ExtResource("1_script")
+_player = NodePath("Player")
+_dialogueBox = NodePath("DialogueBox")
+_pauseMenu = NodePath("PauseMenu")
 
 [node name="Background" type="CanvasLayer" parent="."]
 layer = -10
@@ -33,6 +37,8 @@ ChallengeScenePath = "res://scenes/maps/battle.tscn"
 
 [node name="DialogueBox" parent="." instance=ExtResource("4_dialogue")]
 
+[node name="PauseMenu" parent="." instance=ExtResource("5_pause")]
+
 [node name="HintLabel" type="CanvasLayer" parent="."]
 layer = 5
 
@@ -40,13 +46,13 @@ layer = 5
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -300.0
+offset_left = -360.0
 offset_top = 12.0
-offset_right = 300.0
+offset_right = 360.0
 offset_bottom = 36.0
 grow_horizontal = 2
 theme_override_colors/font_color = Color(0.95, 0.95, 0.95, 0.85)
 theme_override_font_sizes/font_size = 14
-text = "WASD to walk   •   Space/Enter to talk   •   ESC to menu"
+text = "WASD to walk   •   Space/Enter to talk   •   ESC to pause"
 horizontal_alignment = 1
 vertical_alignment = 1

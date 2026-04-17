@@ -67,6 +67,19 @@ public partial class NPC : StaticBody2D
 		// need to unsubscribe — but clearing the flag keeps things tidy
 		// if anything re-enters before the change completes.
 		_battlePending = false;
+
+		// Remember where to drop the player when they come back from the
+		// challenge scene (handled by Overworld._Ready / BattleReturn
+		// autoload). Find the player via group so we don't need a hard
+		// reference here.
+		var player = GetTree().GetFirstNodeInGroup(OverworldPlayer.PlayerGroup) as Node2D;
+		if (player != null)
+			GameState.Instance.OverworldReturnPosition = player.GlobalPosition;
+
+		var currentScene = GetTree().CurrentScene;
+		if (currentScene != null && !string.IsNullOrEmpty(currentScene.SceneFilePath))
+			GameState.Instance.OverworldScenePath = currentScene.SceneFilePath;
+
 		GetTree().ChangeSceneToFile(ChallengeScenePath);
 	}
 }
